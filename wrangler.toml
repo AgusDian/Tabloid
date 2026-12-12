@@ -1,6 +1,9 @@
 name = "tabloid"
 pages_build_output_dir = "public"
 compatibility_date = "2025-05-01"
+[assets]
+directory = "./public"
+
 
 # Isi DATABASE_URL di Cloudflare Pages -> Settings -> Environment Variables
 # Contoh format: postgresql://user:password@host/dbname?sslmode=require
