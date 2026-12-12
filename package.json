@@ -1,0 +1,16 @@
+{
+  "name": "tabloid-layout-agent",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Portal setoran berita & foto wartawan + peta & aturan 32 halaman tabloid untuk Cloudflare Pages & Neon",
+  "scripts": {
+    "dev": "wrangler pages dev public --compatibility-date=2025-05-01",
+    "deploy": "wrangler pages deploy public --project-name=tabloid"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
