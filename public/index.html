@@ -1,1 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabloid Layout Agent — 32 Halaman</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c6878;
+      --line: #dce2ea;
+      --primary: #143d6b;
+      --accent: #b8292f;
+      --ok: #196f3d;
+      --warn: #9a5b00;
+      --err: #a61b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { opacity: 0.88; display: block; font-size: 12px; }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-tabs button, .btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .nav-tabs button.active, .btn-primary {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
+    .btn-dark {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+    .btn-danger {
+      background: var(--err);
+      color: #fff;
+      border: none;
+    }
+    .btn-secondary {
+      background: #eef2f6;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    main {
+      max-width: 1280px;
+      margin: 16px auto;
+      padding: 0 14px 40px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .grid-32 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #273244;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c5ced9;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    .slot-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafbfd;
+      cursor: pointer;
+    }
+    .slot-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(20,61,107,0.15);
+      background: #f0f5fc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .badge-color { background: #fde8e8; color: #9b1c1c; }
+    .badge-bw { background: #e5e7eb; color: #1f2937; }
+    .badge-ok { background: #def7ec; color: #03543f; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-err { background: #fde8e8; color: #9b1c1c; }
+    .alert {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .alert-info { background: #e8f1fb; color: #143d6b; border: 1px solid #b9d2ee; }
+    .alert-warn { background: #fff8e6; color: #7c4a03; border: 1px solid #f3d188; }
+    .alert-err { background: #fdecec; color: #8e1818; border: 1px solid #f5b7b7; }
+    .photo-row {
+      border: 1px dashed #b7c2d0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f9fbfe;
+    }
+    .print-page {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .print-footer {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid var(--line);
+    }
+    @media print {
+      header, .no-print, .nav-tabs { display: none !important; }
+      body { background: #fff; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .print-page { page-break-after: always; border: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="edTitle">Tabloid Layout Agent</h1>
+      <small id="edSub">Memuat data edisi &amp; 32 halaman...</small>
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="active" data-tab="tab-wartawan">1. Setoran Wartawan</button>
+      <button type="button" data-tab="tab-peta">2. Peta 32 Halaman</button>
+      <button type="button" data-tab="tab-arsip">3. Daftar &amp; Hidden</button>
+      <button type="button" data-tab="tab-pdf">4. Pratinjau PDF Utuh</button>
+    </div>
+  </header>
 
+  <main>
+    <div id="globalNotice" class="alert alert-info no-print">
+      Menghubungkan ke database Neon... Pastikan <code>DATABASE_URL</code> sudah terpasang di Cloudflare Pages.
+    </div>
+
+    <section id="tab-wartawan" class="panel active">
+      <div class="card">
+        <h2>Form Setoran Berita &amp; Foto Wartawan</h2>
+        <form id="submissionForm">
+          <div class="grid-2">
+            <div>
+              <label>Nama Wartawan *</label>
+              <input type="text" name="reporter_name" required placeholder="Contoh: Tim Liputan Buleleng" />
+            </div>
+            <div>
+              <label>Wilayah / Rubrik</label>
+              <input type="text" name="region_or_rubric" placeholder="Contoh: KABUPATEN BULELENG / RAGAM PENDIDIKAN" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label>Target Halaman (1 - 32)</label>
+              <select name="target_page" id="subTargetPage">
+                <option value="">-- Belum ditempatkan --</option>
+              </select>
+            </div>
+            <div>
+              <label>Slot Berita di Halaman (1 atau 2)</label>
+              <select name="page_slot_order" id="subSlotOrder">
+                <option value="1">Berita ke-1</option>
+                <option value="2">Berita ke-2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label>Sambungan Dari Halaman (opsional)</label>
+              <input type="number" min="1" max="32" name="continued_from_page" placeholder="Misal: 4" />
+            </div>
+            <div>
+              <label>Bersambung Ke Halaman (opsional)</label>
+              <input type="number" min="1" max="32" name="continues_to_page" placeholder="Misal: 18" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Judul Berita *</label>
+            <input type="text" name="headline" required placeholder="Tulis judul berita..." />
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Isi Berita (Copas / Ketik Langsung) *</label>
+            <textarea name="body_text" id="subBodyText" required placeholder="Tempelkan (copas) naskah berita di sini..."></textarea>
+            <small id="charCounter" style="color:var(--muted);">Jumlah karakter: 0</small>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label id="photoLimitLabel">Foto Berita (Maks. 5 foto untuk 1 berita/halaman; maks. 3 foto/berita jika 2 berita/halaman)</label>
+            <div id="photoInputsContainer"></div>
+            <button type="button" class="btn btn-secondary" id="addPhotoBtn">+ Tambah Slot Foto</button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Catatan Layout / Keterangan Tambahan</label>
+            <input type="text" name="layout_notes" placeholder="Catatan khusus untuk layouter..." />
+          </div>
+
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-dark">Simpan Setoran ke Neon</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-peta" class="panel">
+      <div class="card">
+        <h2>Peta 32 Halaman Tabloid</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:13px;">
+          Klik salah satu halaman untuk mengatur mode <strong>Color / BW</strong>, kapasitas <strong>1 atau 2 berita</strong>, melihat status <strong>Auto-Fit Font (8.5pt–11pt)</strong>, dan mengecek saran foto.
+        </p>
+        <div id="slotsGrid" class="grid-32"></div>
+      </div>
+
+      <div class="card" id="slotEditorCard">
+        <h3>Pengaturan Halaman <span id="activePageNum">-</span></h3>
+        <div class="grid-2">
+          <div>
+            <label>Mode Warna Halaman</label>
+            <select id="slotColorMode">
+              <option value="bw">Hitam-Putih (BW)</option>
+              <option value="color">Warna (Color)</option>
+            </select>
+          </div>
+          <div>
+            <label>Kapasitas Berita dalam 1 Halaman</label>
+            <select id="slotCapacity">
+              <option value="2">2 Berita (Maks. 3 foto / berita)</option>
+              <option value="1">1 Berita (Maks. 5 foto / berita)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Label Rubrik / Bagian Halaman</label>
+          <input type="text" id="slotSectionLabel" placeholder="Contoh: COVER, SEKAPUR SIRIH, KABUPATEN BULELENG, TTS" />
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-dark" id="saveSlotBtn">Simpan Pengaturan Halaman</button>
+        </div>
+        <div id="slotWarnings" style="margin-top:10px;"></div>
+        <div id="slotArticlesList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-arsip" class="panel">
+      <div class="card">
+        <h2>Daftar Setoran Berita (Termasuk Status Hidden / Disembunyikan)</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:13px;">
+          Berita yang disembunyikan akibat penurunan kapasitas halaman (2 &rarr; 1 berita) tetap aman di database dan bisa dipindahkan ke halaman lain kapan saja.
+        </p>
+        <div id="allSubmissionsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-pdf" class="panel">
+      <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0;">Pratinjau Susunan 32 Halaman Siap Cetak</h2>
+          <small style="color:var(--muted);">Gunakan tombol Cetak / Simpan PDF untuk mengunduh PDF utuh 32 halaman.</small>
+        </div>
+        <button type="button" class="btn btn-dark" onclick="window.print()">Cetak / Simpan PDF Utuh</button>
+      </div>
+      <div id="pdfPreviewContainer"></div>
+    </section>
+  </main>
+
+  <div id="capacityModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Penurunan Kapasitas Halaman (2 &rarr; 1 Berita)</h3>
+      <p id="modalDesc" style="font-size:13px;color:var(--muted);"></p>
+      <div style="margin-bottom:10px;">
+        <label>Pilih berita yang DIPERTAHANKAN di halaman ini:</label>
+        <select id="keepSubSelect"></select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Tindakan untuk berita lainnya:</label>
+        <select id="otherActionSelect">
+          <option value="hide">Sembunyikan (tetap disimpan &amp; bisa dipindah ke halaman lain)</option>
+          <option value="delete">Hapus permanen</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="cancelModalBtn">Batal</button>
+        <button type="button" class="btn btn-dark" id="confirmModalBtn">Terapkan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      edition: null,
+      slots: [],
+      submissions: [],
+      selectedPage: 4,
+      pendingSlotPayload: null
+    };
+
+    const targetPageSel = document.getElementById('subTargetPage');
+    for (let p = 1; p <= 32; p++) {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = `Halaman ${p}`;
+      targetPageSel.appendChild(opt);
+    }
+
+    document.querySelectorAll('.nav-tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tabs button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'tab-pdf') renderPdfPreview();
+      });
+    });
+
+    function getMaxPhotosForSubmission() {
+      const p = Number(targetPageSel.value);
+      if (!p) return 5;
+      const slot = state.slots.find((s) => s.page_number === p);
+      if (!slot) return 5;
+      return slot.news_capacity === 2 ? 3 : 5;
+    }
+
+    function addPhotoInputRow(url = '', caption = '', credit = '') {
+      const container = document.getElementById('photoInputsContainer');
+      const maxP = getMaxPhotosForSubmission();
+      if (container.children.length >= maxP) {
+        alert(`Batas maksimal foto saat ini adalah ${maxP} foto.`);
+        return;
+      }
+      const div = document.createElement('div');
+      div.className = 'photo-row';
+      div.innerHTML = `
+        <div class="grid-2">
+          <div>
+            <label>URL Foto (dari Cloudflare R2 / link gambar)</label>
+            <input type="text" class="p-url" value="${escapeAttr(url)}" placeholder="https://..." />
+          </div>
+          <div>
+            <label>Kredit Foto</label>
+            <input type="text" class="p-credit" value="${escapeAttr(credit)}" placeholder="Contoh: Istimewa / Humas" />
+          </div>
+        </div>
+        <div style="margin-top:6px;display:flex;gap:8px;align-items:flex-end;">
+          <div style="flex:1;">
+            <label>Caption / Keterangan Foto</label>
+            <input type="text" class="p-caption" value="${escapeAttr(caption)}" placeholder="Keterangan foto..." />
+          </div>
+          <button type="button" class="btn btn-danger remove-photo-btn">Hapus</button>
+        </div>
+      `;
+      div.querySelector('.remove-photo-btn').addEventListener('click', () => div.remove());
+      container.appendChild(div);
+    }
+
+    document.getElementById('addPhotoBtn').addEventListener('click', () => addPhotoInputRow());
+    targetPageSel.addEventListener('change', () => {
+      const maxP = getMaxPhotosForSubmission();
+      document.getElementById('photoLimitLabel').textContent =
+        `Foto Berita (Batas maksimal untuk pilihan halaman saat ini: ${maxP} foto)`;
+    });
+
+    document.getElementById('subBodyText').addEventListener('input', (e) => {
+      document.getElementById('charCounter').textContent = `Jumlah karakter: ${e.target.value.length}`;
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function showNotice(msg, type = 'info') {
+      const el = document.getElementById('globalNotice');
+      el.className = `alert alert-${type} no-print`;
+      el.innerHTML = msg;
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch('/api/state');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memuat data');
+
+        state.edition = data.edition;
+        state.slots = data.slots || [];
+        state.submissions = data.submissions || [];
+
+        document.getElementById('edTitle').textContent =
+          `${state.edition.title} — ${state.edition.volume_issue || ''}`;
+        document.getElementById('edSub').textContent =
+          `ISSN ${state.edition.issn || '2087-1651'} • 32 Halaman • Total Setoran: ${state.submissions.length}`;
+
+        showNotice(
+          `Terhubung ke Neon. Edisi aktif: <strong>${escapeHtml(state.edition.title)}</strong> (${escapeHtml(state.edition.volume_issue || '')}).`,
+          'info'
+        );
+
+        renderSlotsGrid();
+        renderSlotEditor();
+        renderAllSubmissions();
+        renderPdfPreview();
+      } catch (err) {
+        showNotice(`Perhatian: ${escapeHtml(err.message)}`, 'warn');
+      }
+    }
+
+    function renderSlotsGrid() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      state.slots.forEach((slot) => {
+        const activeSubs = state.submissions.filter(
+          (s) => s.target_page === slot.page_number && s.status !== 'hidden'
+        );
+        const card = document.createElement('div');
+        card.className = 'slot-card' + (slot.page_number === state.selectedPage ? ' selected' : '');
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Hal. ${slot.page_number}</strong>
+            <span style="font-size:11px;color:var(--muted);">${activeSubs.length}/${slot.news_capacity} berita</span>
+          </div>
+          <div style="margin-top:4px;">
+            <span class="badge ${slot.color_mode === 'color' ? 'badge-color' : 'badge-bw'}">${slot.color_mode.toUpperCase()}</span>
+            <span class="badge badge-ok">Maks ${slot.news_capacity} Berita</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${escapeHtml(slot.section_label || slot.page_type)}
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedPage = slot.page_number;
+          renderSlotsGrid();
+          renderSlotEditor();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSlotEditor() {
+      const slot = state.slots.find((s) => s.page_number === state.selectedPage);
+      if (!slot) return;
+
+      document.getElementById('activePageNum').textContent = slot.page_number;
+      document.getElementById('slotColorMode').value = slot.color_mode;
+      document.getElementById('slotCapacity').value = String(slot.news_capacity);
+      document.getElementById('slotSectionLabel').value = slot.section_label || '';
+      document.getElementById('slotWarnings').innerHTML = '';
+
+      const subs = state.submissions.filter(
+        (s) => s.target_page === slot.page_number && s.status !== 'hidden'
+      );
+      const listEl = document.getElementById('slotArticlesList');
+      if (subs.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">Belum ada berita ditempatkan di halaman ini.</p>';
+        return;
+      }
+
+      listEl.innerHTML = '<h4>Berita di Halaman Ini:</h4>' + subs.map((s) => {
+        const badgeClass =
+          s.fit_status === 'kelebihan_teks' ? 'badge-err' :
+          s.fit_status === 'kekurangan_teks' ? 'badge-warn' : 'badge-ok';
+        return `
+          <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;">
+            <strong>Slot ${s.page_slot_order || 1}: ${escapeHtml(s.headline)}</strong>
+            <div style="margin-top:4px;">
+              <span class="badge ${badgeClass}">${escapeHtml(s.fit_status)}</span>
+              <span class="badge badge-bw">Font: ${s.font_size_pt}pt</span>
+              <span class="badge badge-bw">Skala Foto: ${s.photo_scale}x</span>
+              <span class="badge badge-bw">Foto: ${(s.photos || []).length}</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:12px;color:var(--muted);">${escapeHtml(s.fit_suggestion || '')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('saveSlotBtn').addEventListener('click', async () => {
+      if (!state.edition) return;
+      const payload = {
+        edition_id: state.edition.id,
+        page_number: state.selectedPage,
+        color_mode: document.getElementById('slotColorMode').value,
+        news_capacity: Number(document.getElementById('slotCapacity').value),
+        section_label: document.getElementById('slotSectionLabel').value
+      };
+
+      const res = await fetch('/api/slots', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.status === 409 && data.requires_resolution) {
+        state.pendingSlotPayload = payload;
+        document.getElementById('modalDesc').textContent = data.message;
+        const sel = document.getElementById('keepSubSelect');
+        sel.innerHTML = (data.submissions || [])
+          .map((s) => `<option value="${s.id}">#${s.id} — ${escapeHtml(s.headline)}</option>`)
+          .join('');
+        document.getElementById('capacityModal').classList.add('open');
+        return;
+      }
+
+      if (!res.ok) {
+        alert(data.error || 'Gagal menyimpan pengaturan halaman');
+        return;
+      }
+
+      await loadState();
+      if (data.photo_warnings && data.photo_warnings.length > 0) {
+        document.getElementById('slotWarnings').innerHTML = data.photo_warnings
+          .map((w) => `<div class="alert alert-warn">${escapeHtml(w.suggestion)}</div>`)
+          .join('');
+      } else {
+        alert('Pengaturan halaman tersimpan.');
+      }
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', () => {
+      document.getElementById('capacityModal').classList.remove('open');
+      state.pendingSlotPayload = null;
+    });
+
+    document.getElementById('confirmModalBtn').addEventListener('click', async () => {
+      if (!state.pendingSlotPayload) return;
+      const fullPayload = {
+        ...state.pendingSlotPayload,
+        keep_submission_id: Number(document.getElementById('keepSubSelect').value),
+        other_action: document.getElementById('otherActionSelect').value
+      };
+      const res = await fetch('/api/slots', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fullPayload)
+      });
+      const data = await res.json();
+      document.getElementById('capacityModal').classList.remove('open');
+      state.pendingSlotPayload = null;
+      if (!res.ok) {
+        alert(data.error || 'Gagal menerapkan perubahan kapasitas');
+        return;
+      }
+      await loadState();
+      alert('Kapasitas halaman & berita terkait berhasil diperbarui.');
+    });
+
+    document.getElementById('submissionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.edition) return;
+
+      const fd = new FormData(e.target);
+      const photos = [];
+      document.querySelectorAll('#photoInputsContainer .photo-row').forEach((row) => {
+        const url = row.querySelector('.p-url').value.trim();
+        const caption = row.querySelector('.p-caption').value.trim();
+        const credit = row.querySelector('.p-credit').value.trim();
+        if (url) photos.push({ photo_url: url, photo_caption: caption, photo_credit: credit });
+      });
+
+      const payload = {
+        edition_id: state.edition.id,
+        reporter_name: fd.get('reporter_name'),
+        region_or_rubric: fd.get('region_or_rubric'),
+        target_page: fd.get('target_page') ? Number(fd.get('target_page')) : null,
+        page_slot_order: fd.get('page_slot_order') ? Number(fd.get('page_slot_order')) : 1,
+        continued_from_page: fd.get('continued_from_page') ? Number(fd.get('continued_from_page')) : null,
+        continues_to_page: fd.get('continues_to_page') ? Number(fd.get('continues_to_page')) : null,
+        headline: fd.get('headline'),
+        body_text: fd.get('body_text'),
+        layout_notes: fd.get('layout_notes'),
+        photos
+      };
+
+      const res = await fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Gagal menyimpan setoran');
+        return;
+      }
+
+      e.target.reset();
+      document.getElementById('photoInputsContainer').innerHTML = '';
+      document.getElementById('charCounter').textContent = 'Jumlah karakter: 0';
+      await loadState();
+      alert('Setoran berita berhasil disimpan ke database Neon!');
+    });
+
+    function renderAllSubmissions() {
+      const container = document.getElementById('allSubmissionsList');
+      if (state.submissions.length === 0) {
+        container.innerHTML = '<p style="color:var(--muted);">Belum ada setoran berita.</p>';
+        return;
+      }
+
+      container.innerHTML = state.submissions.map((s) => {
+        const isHidden = s.status === 'hidden';
+        return `
+          <div style="border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:${isHidden ? '#fffaf0' : '#fff'};">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <strong>#${s.id} — ${escapeHtml(s.headline)}</strong>
+              <div>
+                <span class="badge ${isHidden ? 'badge-warn' : 'badge-ok'}">Status: ${escapeHtml(s.status)}</span>
+                <span class="badge badge-bw">Hal: ${s.target_page || 'Belum ada'} (Slot ${s.page_slot_order || '-'})</span>
+                <span class="badge badge-bw">Font: ${s.font_size_pt}pt</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+              Wartawan: ${escapeHtml(s.reporter_name)} • Rubrik: ${escapeHtml(s.region_or_rubric || '-')} • Foto: ${(s.photos || []).length}
+            </div>
+            <p style="font-size:12px;margin:6px 0;color:#334155;">${escapeHtml(s.fit_suggestion || '')}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-secondary" onclick="moveSubmission(${s.id})">Pindah Halaman</button>
+              <button type="button" class="btn btn-danger" onclick="deleteSubmission(${s.id})">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.moveSubmission = async function(id) {
+      const pageInput = prompt('Masukkan nomor halaman tujuan (1 - 32), atau kosongkan untuk lepas dari halaman:');
+      if (pageInput === null) return;
+      const targetPage = pageInput.trim() === '' ? null : Number(pageInput.trim());
+      if (targetPage !== null && (isNaN(targetPage) || targetPage < 1 || targetPage > 32)) {
+        alert('Nomor halaman harus antara 1 sampai 32.');
+        return;
+      }
+      const slotOrder = targetPage ? Number(prompt('Slot berita di halaman tersebut (1 atau 2):', '1') || '1') : null;
+
+      const res = await fetch(`/api/submissions/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_page: targetPage,
+          page_slot_order: slotOrder,
+          status: targetPage ? 'draft' : 'hidden'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Gagal memindahkan berita');
+        return;
+      }
+      await loadState();
+    };
+
+    window.deleteSubmission = async function(id) {
+      if (!confirm('Yakin ingin menghapus berita ini?')) return;
+      const res = await fetch(`/api/submissions/${id}`, { method: 'DELETE' });
+      if (res.ok) await loadState();
+    };
+
+    function renderPdfPreview() {
+      const container = document.getElementById('pdfPreviewContainer');
+      if (!state.edition || state.slots.length === 0) return;
+
+      const footerLeft = `MEDIAKOM INDONESIA JAYA • ISSN ${state.edition.issn || '2087-1651'} • ${state.edition.title} ${state.edition.volume_issue || ''}`;
+
+      container.innerHTML = state.slots.map((slot) => {
+        const subs = state.submissions.filter(
+          (s) => s.target_page === slot.page_number && s.status !== 'hidden'
+        );
+        const bwClass = slot.color_mode === 'bw' ? 'filter:grayscale(100%);' : '';
+
+        const articlesHtml = subs.length === 0
+          ? `<p style="color:#94a3b8;font-style:italic;font-size:12px;">[Halaman ${slot.page_number} — ${escapeHtml(slot.section_label || slot.page_type)} — Kosong]</p>`
+          : subs.map((s) => {
+              const photosHtml = (s.photos || []).map((p) => `
+                <figure style="margin:8px 0;${bwClass}">
+                  <img src="${escapeAttr(p.photo_url)}" alt="${escapeAttr(p.photo_caption || s.headline)}" style="max-width:100%;transform:scale(${s.photo_scale || 1});transform-origin:top left;border-radius:4px;" />
+                  <figcaption style="font-size:11px;color:#475569;margin-top:3px;">
+                    ${escapeHtml(p.photo_caption || '')} ${p.photo_credit ? `<em>(${escapeHtml(p.photo_credit)})</em>` : ''}
+                  </figcaption>
+                </figure>
+              `).join('');
+
+              return `
+                <article style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+                  <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
+                    ${escapeHtml(s.region_or_rubric || slot.section_label || '')}
+                  </div>
+                  <h3 style="margin:3px 0 6px;font-size:15px;">${escapeHtml(s.headline)}</h3>
+                  ${s.continued_from_page ? `<div style="font-size:11px;font-style:italic;margin-bottom:6px;">&laquo; sambungan dari hal. ${s.continued_from_page}</div>` : ''}
+                  <div style="font-size:${s.font_size_pt || 9.5}pt;white-space:pre-line;">${escapeHtml(s.body_text)}</div>
+                  ${s.continues_to_page ? `<div style="font-size:11px;font-weight:700;margin-top:6px;">baca ... hal. ${s.continues_to_page}</div>` : ''}
+                  ${photosHtml}
+                </article>
+              `;
+            }).join('');
+
+        return `
+          <section class="print-page">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:8px;">
+              <span>${escapeHtml(slot.section_label || slot.page_type.toUpperCase())}</span>
+              <span>Mode: ${slot.color_mode.toUpperCase()} • Kapasitas: ${slot.news_capacity} Berita</span>
+            </div>
+            ${articlesHtml}
+            <div class="print-footer">
+              <span>${escapeHtml(footerLeft)}</span>
+              <span>Halaman ${slot.page_number}</span>
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
