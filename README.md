@@ -18,3 +18,4 @@ Paket awal aplikasi web untuk menampung setoran berita dan foto dari wartawan se
 2. Unggah file-file di dalam folder ini ke repositori GitHub `AgusDian/Tabloid`.
 3. Hubungkan repositori `AgusDian/Tabloid` ke **Cloudflare Pages** (Build output directory: `public`).
 4. Tambahkan *Environment Variable* `DATABASE_URL` berisi *Connection String* Neon kamu di pengaturan Cloudflare Pages, lalu *deploy*.
+5. mantap
