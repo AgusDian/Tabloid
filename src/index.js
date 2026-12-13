@@ -3,6 +3,7 @@ import * as editions from '../functions/api/editions.js';
 import * as photos from '../functions/api/photos.js';
 import * as slots from '../functions/api/slots.js';
 import * as submissions from '../functions/api/submissions.js';
+import * as submissionItem from '../functions/api/submission_item.js';
 
 const routes = {
   '/api/state': state,
@@ -22,6 +23,16 @@ const methods = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const itemMatch = url.pathname.match(/^\/api\/submissions\/(\d+)\/?$/);
+if (itemMatch) {
+  const handler = submissionItem[methods[request.method]];
+  if (!handler) {
+    return new Response(JSON.stringify({ error: 'Method tidak didukung.' }), {
+      status: 405, headers: { 'Content-Type': 'application/json' }
+    });
+  }
+  return handler({ request, env, ctx, params: { id: itemMatch[1] } });
+}
     const mod = routes[url.pathname.replace(/\/$/, '')];
 
     if (mod) {
